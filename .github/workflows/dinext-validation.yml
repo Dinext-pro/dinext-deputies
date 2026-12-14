@@ -33,3 +33,7 @@ jobs:
       support_ref: 9a9580083cf0a7302e0ac9b866b7ba18b97025f0
       mode: frappe-app
       frontend_tests: false
+  acceptance:
+    name: Acceptance
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/dinext-acceptance.yml

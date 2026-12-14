@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<title>Delegation Login-as menu (ISS-2026-03275)</title>
+	<style>
+		.delegation-menu .dropdown-menu { display: block; width: 240px; border: 1px solid #ccc; padding: 0; }
+		.delegation-search { width: 100%; box-sizing: border-box; padding: 4px 8px; }
+		.delegation-search input { width: 100%; max-width: 100%; box-sizing: border-box; display: block; }
+		.dropdown-item { display: block; padding: 6px 12px; text-decoration: none; color: #111; }
+	</style>
+</head>
+<body>
+	<!-- Mirrors Login-as menu: FIO-sorted labels + search filter (public/js/delegate-impersonate.js). -->
+	<div class="delegation-menu">
+		<div class="dropdown-menu">
+			<div class="delegation-search">
+				<input type="text" class="form-control input-xs" placeholder="Search user..." />
+			</div>
+			<a class="dropdown-item" href="#">Ivanov Ivan Ivanovich</a>
+			<a class="dropdown-item" href="#">Petrov Petr</a>
+			<a class="dropdown-item" href="#">Sidorov Sidr</a>
+		</div>
+	</div>
+	<script>
+		(function () {
+			const menu = document.querySelector(".delegation-menu .dropdown-menu");
+			const input = menu.querySelector(".delegation-search input");
+			input.addEventListener("input", function () {
+				const query = this.value.toLowerCase().trim();
+				menu.querySelectorAll("a.dropdown-item").forEach(function (el) {
+					const text = el.textContent.toLowerCase();
+					el.style.display = !query || text.includes(query) ? "" : "none";
+				});
+			});
+		})();
+	</script>
+</body>
+</html>
