@@ -1,10 +1,10 @@
 import frappe
 
-from dinext_deputies.api import get_delegatable_users
+from dinext_deputies.api import _format_display_name, get_delegatable_users
 from dinext_deputies.dinext_deputies.doctype.user_delegate.user_delegate import can_impersonate_as
 from dinext_deputies.tests.test_utils import (
 	DeputiesTestCase,
-	assert_sorted_by_full_name,
+	assert_sorted_by_fio,
 	assert_user_fields,
 	create_test_user,
 	create_user_delegate,
@@ -16,7 +16,7 @@ from dinext_deputies.tests.test_utils import (
 
 
 class TestGetDelegatableUsers(DeputiesTestCase):
-	def test_system_manager_returns_enabled_users_sorted_by_full_name(self):
+	def test_system_manager_returns_enabled_users_sorted_by_fio(self):
 		sysmgr = test_email("sysmgr")
 		create_test_user(sysmgr, roles=("System Manager",))
 
@@ -27,9 +27,9 @@ class TestGetDelegatableUsers(DeputiesTestCase):
 		for row in result:
 			assert_user_fields(self, row)
 			self.assertTrue(frappe.db.get_value("User", row["name"], "enabled"))
-		assert_sorted_by_full_name(self, result)
+		assert_sorted_by_fio(self, result)
 
-	def test_administrator_returns_enabled_users_sorted_by_full_name(self):
+	def test_administrator_returns_enabled_users_sorted_by_fio(self):
 		frappe.set_user("Administrator")
 		result = get_delegatable_users()
 
@@ -37,7 +37,7 @@ class TestGetDelegatableUsers(DeputiesTestCase):
 		for row in result:
 			assert_user_fields(self, row)
 			self.assertTrue(frappe.db.get_value("User", row["name"], "enabled"))
-		assert_sorted_by_full_name(self, result)
+		assert_sorted_by_fio(self, result)
 
 	def test_delegate_returns_active_delegator(self):
 		delegate = test_email("delegate_active")
@@ -53,7 +53,14 @@ class TestGetDelegatableUsers(DeputiesTestCase):
 		self.assertEqual(len(result), 1)
 		assert_user_fields(self, result[0])
 		self.assertEqual(result[0]["name"], delegator)
-		self.assertEqual(result[0]["full_name"], frappe.db.get_value("User", delegator, "full_name"))
+		self.assertEqual(
+			result[0]["display_name"],
+			_format_display_name(
+				result[0].get("first_name"),
+				result[0].get("middle_name"),
+				result[0].get("last_name"),
+			),
+		)
 
 	def test_delegate_excludes_delegator_outside_date_range(self):
 		delegate = test_email("delegate_dates")

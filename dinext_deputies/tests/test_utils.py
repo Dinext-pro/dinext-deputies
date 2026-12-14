@@ -44,16 +44,25 @@ def create_user_delegate(delegate: str, delegator: str, from_date: str, to_date:
 	return doc.name
 
 
-def assert_sorted_by_full_name(test_case: unittest.TestCase, rows: list[dict]):
+def assert_sorted_by_fio(test_case: unittest.TestCase, rows: list[dict]):
 	test_case.assertTrue(rows, msg="expected non-empty result")
-	full_names = [row.get("full_name") or "" for row in rows]
-	expected = sorted(full_names, key=lambda value: value.casefold())
-	test_case.assertEqual(full_names, expected)
+	keys = [
+		(
+			(row.get("last_name") or "").casefold(),
+			(row.get("first_name") or "").casefold(),
+			(row.get("middle_name") or "").casefold(),
+		)
+		for row in rows
+	]
+	test_case.assertEqual(keys, sorted(keys))
 
 
 def assert_user_fields(test_case: unittest.TestCase, row: dict):
 	test_case.assertIn("name", row)
-	test_case.assertIn("full_name", row)
+	test_case.assertIn("first_name", row)
+	test_case.assertIn("middle_name", row)
+	test_case.assertIn("last_name", row)
+	test_case.assertIn("display_name", row)
 
 
 def cleanup_test_deputies_data():
